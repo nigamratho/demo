@@ -38,17 +38,31 @@ addEventListener("mousemove", e => {
   lastX = e.clientX;
 });
 
-addEventListener("scroll", () => {
-  const y = scrollY;
-  if (y < 400) { camera.position.z = 1.5; limit = Math.PI; }
-  else if (y < 900) { camera.position.z = 2.5; limit = Math.PI; }
-  else { camera.position.z = 4; limit = Math.PI * 2; }
+ addEventListener("scroll", () => {
+  const y = window.scrollY;
+
+  if (y < 400) {
+    camera.position.z = 1.5;
+    limit = Math.PI;
+  } else if (y < 900) {
+    camera.position.z = 2.5;
+    limit = Math.PI;
+  } else {
+    camera.position.z = 4;
+    limit = Math.PI * 2;
+  }
 });
 
-brain.onclick = () => {
-  left-panel.classList.toggle("show");
-  right-panel.classList.toggle("show");
-};
+
+// UI Elements (FIXED)
+const brain = document.getElementById("brain");
+const leftPanel = document.getElementById("left-panel");
+const rightPanel = document.getElementById("right-panel");
+
+brain.addEventListener("click", () => {
+  leftPanel.classList.toggle("show");
+  rightPanel.classList.toggle("show");
+});
 
 function animate() {
   requestAnimationFrame(animate);
