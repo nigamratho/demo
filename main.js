@@ -1,0 +1,58 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160/examples/jsm/loaders/GLTFLoader.js";
+
+const canvas = document.getElementById("three-canvas");
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 1.6, 1.5);
+
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(2, 5, 5);
+scene.add(light);
+
+let model, mixer;
+const clock = new THREE.Clock();
+
+new GLTFLoader().load("./models/nigam_breathing.glb", gltf => {
+  model = gltf.scene;
+  scene.add(model);
+
+  mixer = new THREE.AnimationMixer(model);
+  gltf.animations.forEach(a => mixer.clipAction(a).play());
+});
+
+let drag = false, lastX = 0, limit = Math.PI;
+
+addEventListener("mousedown", e => { drag = true; lastX = e.clientX; });
+addEventListener("mouseup", () => drag = false);
+addEventListener("mousemove", e => {
+  if (!drag || !model) return;
+  const d = (e.clientX - lastX) * 0.005;
+  model.rotation.y = THREE.MathUtils.clamp(model.rotation.y + d, -limit, limit);
+  lastX = e.clientX;
+});
+
+addEventListener("scroll", () => {
+  const y = scrollY;
+  if (y < 400) { camera.position.z = 1.5; limit = Math.PI; }
+  else if (y < 900) { camera.position.z = 2.5; limit = Math.PI; }
+  else { camera.position.z = 4; limit = Math.PI * 2; }
+});
+
+brain.onclick = () => {
+  left-panel.classList.toggle("show");
+  right-panel.classList.toggle("show");
+};
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (mixer) mixer.update(clock.getDelta());
+  renderer.render(scene, camera);
+}
+animate();
